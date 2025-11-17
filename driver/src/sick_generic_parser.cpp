@@ -850,7 +850,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setNumberOfLayers(1);
         basicParams[i].setNumberOfShots(7201);
         basicParams[i].setAngularDegreeResolution(0.05);
-        basicParams[i].setExpectedFrequency(12.5);
+        basicParams[i].setExpectedFrequency(25.0);
         basicParams[i].setUseBinaryProtocol(true);
         basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
         basicParams[i].setTrackingModeSupported(false); // Default

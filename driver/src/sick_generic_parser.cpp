@@ -461,6 +461,16 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     return this->scandatacfgAzimuthTableSupported;
   }
 
+  void ScannerBasicParam::setCustomMaxTimestampDelay(double _customMaxTimestampDelay)
+   {
+    this->customMaxTimestampDelay = _customMaxTimestampDelay;
+  }
+
+  double ScannerBasicParam::getCustomMaxTimestampDelay(void) const
+  {
+    return this->customMaxTimestampDelay;
+  }
+
 
   /*!
   \brief Construction of parameter object
@@ -851,6 +861,8 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setNumberOfShots(7201);
         basicParams[i].setAngularDegreeResolution(0.05);
         basicParams[i].setExpectedFrequency(25.0);
+        // 0.5 is what we also tolerate in the PLC for this device
+        basicParams[i].setCustomMaxTimestampDelay(0.5);
         basicParams[i].setUseBinaryProtocol(true);
         basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
         basicParams[i].setTrackingModeSupported(false); // Default

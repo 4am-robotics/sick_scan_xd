@@ -697,6 +697,10 @@ namespace sick_scan_xd
         num_active_layers = m_scan_layer_filter_cfg.num_active_layers;
       }
       double max_timestamp_delay = 1.3 * num_active_layers / expectedFrequency_ - config_.time_offset;
+      if (parser_->getCurrentParamPtr()->getCustomMaxTimestampDelay() != 0)
+      {
+        max_timestamp_delay = parser_->getCurrentParamPtr()->getCustomMaxTimestampDelay();
+      }
 #if __ROS_VERSION == 1
       if(!diagnosticPub_ && diagnostics_)
       {

@@ -207,6 +207,9 @@ namespace sick_scan_xd
     void setScandatacfgAzimuthTableSupported(bool _scandatacfgAzimuthTableSupported);
     bool getScandatacfgAzimuthTableSupported(void) const;
 
+    void setCustomMaxTimestampDelay(double _customMaxTimestampDelay);
+    double getCustomMaxTimestampDelay(void) const;
+
   private:
     std::string scannerName;
     int numberOfLayers;
@@ -233,6 +236,7 @@ namespace sick_scan_xd
     bool waitForReady;
     bool frEchoFilterAvailable = false;
     bool scandatacfgAzimuthTableSupported = false;
+    double customMaxTimestampDelay = 0; // 0 = use default 
   };
 
 

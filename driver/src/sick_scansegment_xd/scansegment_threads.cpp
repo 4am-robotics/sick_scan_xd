@@ -62,6 +62,10 @@
 #include "sick_scansegment_xd/scansegment_parser_output.h"
 #include "sick_scansegment_xd/udp_receiver.h"
 #include "sick_scan/sick_scan_services.h"
+#if defined __ROS_VERSION && __ROS_VERSION > 1
+#include <diagnostic_updater/diagnostic_updater.hpp>
+#include <diagnostic_updater/publisher.hpp>
+#endif
 
 #define DELETE_PTR(p) do{if(p){delete(p);(p)=0;}}while(false)
 
@@ -176,6 +180,21 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         sick_scansegment_xd::MkDir(m_config.logfolder);
     }
 
+#if defined __ROS_VERSION && __ROS_VERSION > 1
+    // Topic rate diagnostic of the fullframe LaserScan. Created here, outside the (re-)initialize loop,
+    // so it keeps reporting (ERROR) while the lidar is not reachable and the publisher is recreated.
+    double expected_frequency = m_config.expected_frequency; // FrequencyStatusParam keeps pointers to its limits
+    std::shared_ptr<diagnostic_updater::Updater> rate_updater;
+    std::shared_ptr<diagnostic_updater::HeaderlessTopicDiagnostic> rate_diagnostic;
+    if (expected_frequency > 0 && m_config.node)
+    {
+        rate_updater = std::make_shared<diagnostic_updater::Updater>(m_config.node);
+        rate_updater->setHardwareID(m_config.hostname);
+        rate_diagnostic = std::make_shared<diagnostic_updater::HeaderlessTopicDiagnostic>(m_config.publish_laserscan_fullframe_topic, *rate_updater,
+            diagnostic_updater::FrequencyStatusParam(&expected_frequency, &expected_frequency, 0.1, 10)); // expected frequency +- 10%
+    }
+#endif
+
     // (Re-)initialize and run loop
     while(m_run_scansegment_thread && rosOk())
     {
@@ -228,6 +247,10 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         // Initialize msgpack exporter and publisher
         sick_scansegment_xd::MsgPackExporter msgpack_exporter(udp_receiver->Fifo(), msgpack_converter.Fifo(), m_config.logfolder, m_config.export_csv, m_config.verbose_level > 0, m_config.measure_timing);
         std::shared_ptr<sick_scansegment_xd::RosMsgpackPublisher> ros_msgpack_publisher = std::make_shared<sick_scansegment_xd::RosMsgpackPublisher>("sick_scansegment_xd", m_config);
+#if defined __ROS_VERSION && __ROS_VERSION > 1
+        if (rate_diagnostic)
+            ros_msgpack_publisher->SetFullframePublishedCallback([rate_diagnostic]() { rate_diagnostic->tick(); });
+#endif
         msgpack_exporter.AddExportListener(ros_msgpack_publisher->ExportListener());
         sick_scansegment_xd::MsgPackExportListenerIF* listener = ros_msgpack_publisher->ExportListener();
 
@@ -421,6 +444,10 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         }
     }
 
+#if defined __ROS_VERSION && __ROS_VERSION > 1
+    rate_updater.reset(); // stop the updater timer before its task is destroyed
+    rate_diagnostic.reset();
+#endif
     ROS_INFO_STREAM("sick_scansegment_xd::runThreadCb() finished (" << __LINE__ << ")");
     return true;
 }

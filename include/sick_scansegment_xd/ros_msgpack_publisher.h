@@ -60,6 +60,7 @@
 #include "sick_scan/sick_ros_wrapper.h"
 #include "sick_scansegment_xd/config.h"
 #include "sick_scansegment_xd/msgpack_exporter.h"
+#include <functional>
 #include <unordered_set>
 namespace sick_scansegment_xd
 {
@@ -216,6 +217,14 @@ namespace sick_scansegment_xd
         }
 
         /*
+        * Sets a callback called after each published fullframe LaserScan, e.g. for a topic rate diagnostic
+        */
+        virtual void SetFullframePublishedCallback(std::function<void()> callback)
+        {
+            m_fullframe_published_cb = callback;
+        }
+
+        /*
         * Returns expected min and max azimuth and elevation angle of a fullframe scan
         */
         virtual void GetFullframeAngleRanges(float& fullframe_azimuth_min_deg, float& fullframe_azimuth_max_deg, float& fullframe_elevation_min_deg, float& fullframe_elevation_max_deg) const
@@ -227,6 +236,8 @@ namespace sick_scansegment_xd
         }
 
     protected:
+
+        std::function<void()> m_fullframe_published_cb; // called after each published fullframe LaserScan
 
         typedef std::map<int,std::map<int,ros_sensor_msgs::LaserScan>> LaserScanMsgMap; // LaserScanMsgMap[echo][layer] := LaserScan message given echo (Multiscan136: max 3 echos) and layer index (Multiscan136: 16 layer)
       

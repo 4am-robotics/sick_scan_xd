@@ -522,6 +522,7 @@ void sick_scansegment_xd::RosMsgpackPublisher::publishLaserScanMsg(rosNodePtr no
 {
 #if defined RASPBERRY && RASPBERRY > 0 // laserscan messages deactivated on Raspberry for performance reasons
 #else
+	bool published = false;
 	for(LaserScanMsgMap::iterator laser_scan_echo_iter = laser_scan_msg_map.begin(); laser_scan_echo_iter != laser_scan_msg_map.end(); laser_scan_echo_iter++)
 	{
 		int echo_idx = laser_scan_echo_iter->first;
@@ -537,11 +538,14 @@ void sick_scansegment_xd::RosMsgpackPublisher::publishLaserScanMsg(rosNodePtr no
 #elif defined __ROS_VERSION && __ROS_VERSION > 0
 				laserscan_publisher.publish(laser_scan_msg);
 #endif
+				published = true;
 				// ROS_INFO_STREAM("publish LaserScan: segment_idx:" << segment_idx << ", frame_id:" << laser_scan_msg.header.frame_id << ", num_points:" << laser_scan_msg.ranges.size() << ", angle_min:" << (laser_scan_msg.angle_min * 180.0 / M_PI) << ", angle_max:" << (laser_scan_msg.angle_max * 180.0 / M_PI));
 				// usleep(1000);
 			}
 		}
 	}
+	if (published && segment_idx < 0 && m_fullframe_published_cb) // segment_idx is -1 for fullframe messages
+		m_fullframe_published_cb(); // once per fullframe, independent of the number of echos and layers
 #endif
 }
 

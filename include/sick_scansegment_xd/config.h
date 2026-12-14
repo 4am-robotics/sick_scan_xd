@@ -152,6 +152,7 @@ namespace sick_scansegment_xd
         // std::string send_udp_start_string;          // udp string to start multiScan136, default: "magicalActivate"
         int udp_timeout_ms;                         // Timeout for udp messages in milliseconds, default: 10*1000
         int udp_timeout_ms_initial;                 // Initial timeout for udp messages after start in milliseconds, default: 60*1000
+        double expected_frequency;                  // Expected rate of the fullframe LaserScan in Hz for the topic rate diagnostic, 0: no diagnostic, default: 0
         int scandataformat;                         // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
         int performanceprofilenumber;               // Set performance profile by sending "sWN PerformanceProfileNumber" if performanceprofilenumber >= 0 (picoScan), default: -1
         bool imu_enable;                            // IMU enabled or disabled

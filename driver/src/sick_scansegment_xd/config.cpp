@@ -163,6 +163,7 @@ sick_scansegment_xd::Config::Config()
     // send_udp_start_string = "magicalActivate"; // udp string to start multiScan136, default: "magicalActivate"
     udp_timeout_ms = 10000;                  // Timeout for udp messages in milliseconds, default: 10*1000
     udp_timeout_ms_initial = 60000;          // Initial timeout for udp messages after start in milliseconds, default: 60*1000
+    expected_frequency = 0;                  // Expected rate of the fullframe LaserScan in Hz for the topic rate diagnostic, 0: no diagnostic, default: 0
     scandataformat = 2;                      // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 2
     performanceprofilenumber = -1;           // Set performance profile by sending "sWN PerformanceProfileNumber" if performanceprofilenumber >= 0 (picoScan), default: -1
     imu_enable = false;                       // IMU enabled or disabled
@@ -281,6 +282,7 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
     // ROS_DECL_GET_PARAMETER(node, "send_udp_start_string", send_udp_start_string);
     ROS_DECL_GET_PARAMETER(node, "udp_timeout_ms", udp_timeout_ms);
     ROS_DECL_GET_PARAMETER(node, "udp_timeout_ms_initial", udp_timeout_ms_initial);
+    ROS_DECL_GET_PARAMETER(node, "expected_frequency", expected_frequency);
     ROS_DECL_GET_PARAMETER(node, "scandataformat", scandataformat);
     ROS_DECL_GET_PARAMETER(node, "performanceprofilenumber", performanceprofilenumber);    
     ROS_DECL_GET_PARAMETER(node, "imu_enable", imu_enable);
@@ -428,6 +430,7 @@ bool sick_scansegment_xd::Config::Init(int argc, char** argv)
     // setOptionalArgument(cli_parameter_map, "send_udp_start_string", send_udp_start_string);
     setOptionalArgument(cli_parameter_map, "udp_timeout_ms", udp_timeout_ms);
     setOptionalArgument(cli_parameter_map, "udp_timeout_ms_initial", udp_timeout_ms_initial);
+    setOptionalArgument(cli_parameter_map, "expected_frequency", expected_frequency);
     setOptionalArgument(cli_parameter_map, "scandataformat", scandataformat);
     setOptionalArgument(cli_parameter_map, "performanceprofilenumber", performanceprofilenumber);
     setOptionalArgument(cli_parameter_map, "imu_enable", imu_enable);
@@ -515,6 +518,7 @@ void sick_scansegment_xd::Config::PrintConfig(void)
     //ROS_INFO_STREAM("send_udp_start_string:            " << send_udp_start_string);
     ROS_INFO_STREAM("udp_timeout_ms:                   " << udp_timeout_ms);
     ROS_INFO_STREAM("udp_timeout_ms_initial:           " << udp_timeout_ms_initial);
+    ROS_INFO_STREAM("expected_frequency:               " << expected_frequency);
     ROS_INFO_STREAM("scandataformat:                   " << scandataformat);
     ROS_INFO_STREAM("performanceprofilenumber:         " << performanceprofilenumber);
     ROS_INFO_STREAM("imu_enable:                       " << imu_enable);
